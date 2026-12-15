@@ -2,602 +2,330 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Brazil 2027 Match Filter</title>
+  <!-- Load Tailwind CSS for responsive layout & clean styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#1644d9',
+              700: '#1338be',
+              900: '#0d257a',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --surface-alt: #eef2f8;
-      --date-alt: #c6c8ca;
-      --attending-bg: #fefce8;
-      --ink: #111827;
-      --muted: #5b6577;
-      --accent: #1338be;
-      --accent-soft: #e6ecff;
-      --border: #dce2ec;
-      --radius: 12px;
+    /* Custom scrollbar and touch refinements */
+    html {
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.4;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    .app {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 16px 14px 48px;
-    }
-
-    header {
-      background: linear-gradient(135deg, #0d257a 0%, #1644d9 100%);
-      color: #fff;
-      padding: 20px;
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-    }
-
-    header h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.2rem, 4.5vw, 1.85rem);
-      font-weight: 700;
-    }
-
-    header p {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 0.9rem;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--surface);
-      padding: 14px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      align-items: flex-start;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      position: relative;
-      flex: 1 1 190px;
-      min-width: 0;
-    }
-
-    label, .group-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    select, input[type="date"], button, .multi-trigger {
-      font: inherit;
+    /* Prevent iOS auto-zoom on inputs */
+    input[type="date"],
+    input[type="text"],
+    select,
+    button {
       font-size: 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      background: var(--surface);
-      color: var(--ink);
-      width: 100%;
-      min-height: 44px;
-      -webkit-appearance: none;
-      appearance: none;
-      touch-action: manipulation;
     }
 
-    input[type="date"] {
-      min-width: 0;
-      max-width: 100%;
+    @media (min-width: 640px) {
+      input[type="date"],
+      input[type="text"],
+      select {
+        font-size: 0.925rem;
+      }
     }
 
-    .multi-trigger {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      text-align: left;
-      font-weight: 500;
+    /* Custom subtle scrollbar for multi-select options */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
     }
-
-    #countryTriggerText, #cityTriggerText {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .multi-trigger[aria-expanded="true"],
-    select:focus,
-    input[type="date"]:focus,
-    button:focus,
-    .multi-trigger:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-      border-color: var(--accent);
-    }
-
-    .multi-badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .multi-panel {
-      display: none;
-      margin-top: 4px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      box-shadow: 0 8px 22px rgba(17, 24, 39, 0.08);
-      padding: 10px;
-      z-index: 20;
-    }
-
-    .multi-panel.open {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .multi-search {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font: inherit;
-      font-size: 16px;
-      min-height: 40px;
-      background: var(--surface);
-      color: var(--ink);
-    }
-
-    .multi-actions {
-      display: flex;
-      justify-content: flex-start;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .mini-btn {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      width: auto;
-      min-height: 36px;
-    }
-
-    .mini-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .multi-options {
-      max-height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .multi-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.94rem;
-      text-transform: none;
-      letter-spacing: normal;
-      font-weight: 500;
-      color: var(--ink);
-      min-height: 40px;
-    }
-
-    .multi-option:hover {
-      background: var(--surface-alt);
-    }
-
-    .multi-option input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      cursor: pointer;
-      flex-shrink: 0;
-      -webkit-appearance: checkbox;
-      appearance: checkbox;
-      min-height: 18px;
-    }
-
-    .action-btns {
-      display: flex;
-      gap: 10px;
-      margin-top: 22px;
-      flex: 0 0 auto;
-    }
-
-    .reset-btn, .selected-games-btn {
-      background: var(--surface-alt);
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-      flex: 0 0 auto;
-      width: auto;
-      white-space: nowrap;
-    }
-
-    .reset-btn:hover, .selected-games-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .selected-games-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .selected-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .selected-chips:empty {
-      display: none;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(19, 56, 190, 0.2);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .chip button {
-      border: none;
+    .custom-scroll::-webkit-scrollbar-track {
       background: transparent;
-      color: inherit;
-      padding: 0 2px;
-      width: auto;
-      min-width: 22px;
-      min-height: 22px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      line-height: 1;
     }
-
-    .summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .summary-count strong {
-      color: var(--ink);
-    }
-
-    .matches-list-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .matches-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .match-line {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 14px;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
-      background: var(--surface);
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      transition: background 0.12s ease;
-    }
-
-    .match-line.date-band-alt {
-      background: var(--date-alt);
-    }
-
-    .match-line.attending,
-    .match-line.date-band-alt.attending,
-    .match-line.attending:hover,
-    .match-line.date-band-alt.attending:hover {
-      background: var(--attending-bg);
-    }
-
-    .match-line:last-child {
-      border-bottom: none;
-    }
-
-    .match-line:hover {
-      background: var(--surface-alt);
-    }
-
-    .match-datetime {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 0 1 auto;
-    }
-
-    .match-date {
-      color: var(--muted);
-      font-size: 0.84rem;
-    }
-
-    .match-time {
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--surface-alt);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-    }
-
-    .match-teams {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex: 1 1 280px;
-      min-width: 0;
-    }
-
-    .team-home, .team-away {
-      font-weight: 700;
-      color: var(--ink);
-      overflow-wrap: anywhere;
-      line-height: 1.25;
-    }
-
-    .team-home {
-      text-align: right;
-      flex: 1 1 0;
-    }
-
-    .team-away {
-      text-align: left;
-      flex: 1 1 0;
-    }
-
-    .vs-sep {
-      text-align: center;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .match-city {
-      background: var(--surface-alt);
-      color: var(--ink);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 6px;
-      white-space: nowrap;
-      margin-left: auto;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--muted);
-    }
-
-    @media (max-width: 900px) {
-      .action-btns {
-        margin-top: 0;
-        width: 100%;
-      }
-
-      .reset-btn, .selected-games-btn {
-        flex: 1 1 0;
-        width: auto;
-      }
-    }
-
-    @media (max-width: 760px) {
-      .app {
-        padding: 12px 10px 40px;
-      }
-
-      header {
-        padding: 16px;
-        border-radius: 10px;
-      }
-
-      .filters {
-        flex-direction: column;
-        gap: 12px;
-        padding: 12px;
-        border-radius: 10px;
-      }
-
-      .filter-group {
-        width: 100%;
-        flex: none;
-      }
-
-      .match-line {
-        padding: 12px;
-        gap: 8px 10px;
-      }
-
-      .match-datetime {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .match-teams {
-        width: 100%;
-        flex: 1 1 100%;
-        font-size: 0.95rem;
-      }
-
-      .team-home {
-        text-align: left;
-      }
-
-      .team-away {
-        text-align: right;
-      }
-
-      .match-city {
-        margin-left: 0;
-      }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <header>
-      <h1>FIFA Women's World Cup Brazil 2027™ — Fixtures</h1>
-      <p>Tap any game to highlight it in light yellow as a match you want to attend, filter by country/team, host city, or date, or tap "Show All Games".</p>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-24 sm:pb-12">
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 text-white rounded-2xl p-4 sm:p-6 shadow-md mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 text-white/95 px-2.5 py-0.5 rounded-full mb-1.5">
+            24 June – 25 July 2027 • Brazil
+          </span>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            FIFA Women's World Cup Brazil 2027™
+          </h1>
+        </div>
+      </div>
+      <p class="mt-2 text-xs sm:text-sm text-blue-100 leading-relaxed max-w-3xl">
+        Tap any match card to bookmark games you want to attend. Filter by teams, host cities, or dates—your selections save automatically on this device.
+      </p>
     </header>
 
-    <section class="filters" aria-label="Fixture filters">
-      <div class="filter-group">
-        <span class="group-label">Countries / Teams</span>
+    <!-- Collapsible Filter Controls (Mobile Accordion + Desktop Grid) -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm mb-3 overflow-visible" aria-label="Fixture filters">
+      <!-- Mobile Filter Toggle Bar -->
+      <div class="flex items-center justify-between p-3.5 sm:hidden border-b border-slate-100">
         <button
           type="button"
-          class="multi-trigger"
-          id="countryTrigger"
-          aria-expanded="false"
-          aria-controls="countryPanel"
+          id="mobileFilterToggle"
+          aria-expanded="true"
+          aria-controls="filterBody"
+          class="flex items-center gap-2 text-sm font-bold text-slate-800 min-h-[40px] px-1"
         >
-          <span id="countryTriggerText">All Countries &amp; Teams</span>
-          <span class="multi-badge" id="countryBadge">All</span>
+          <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          <span>Filter Matches</span>
+          <span id="activeFilterCountBadge" class="hidden bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
         </button>
-        <div class="multi-panel" id="countryPanel" role="group" aria-label="Select countries or teams">
-          <input
-            type="text"
-            inputmode="search"
-            autocorrect="off"
-            autocapitalize="off"
-            class="multi-search"
-            id="countrySearch"
-            placeholder="Search countries or teams..."
-          />
-          <div class="multi-actions">
-            <button type="button" class="mini-btn" id="countrySelectAllBtn">Select all</button>
-            <button type="button" class="mini-btn" id="countryClearBtn">Clear</button>
-          </div>
-          <div class="multi-options" id="countryOptions"></div>
-        </div>
-      </div>
-
-      <div class="filter-group">
-        <span class="group-label">Host Cities</span>
         <button
           type="button"
-          class="multi-trigger"
-          id="cityTrigger"
-          aria-expanded="false"
-          aria-controls="cityPanel"
+          id="mobileCollapseChevronBtn"
+          aria-label="Toggle filter panel"
+          class="p-2 text-slate-500 hover:text-slate-800 rounded-lg min-h-[40px] min-w-[40px] flex items-center justify-center"
         >
-          <span id="cityTriggerText">All Host Cities</span>
-          <span class="multi-badge" id="cityBadge">All</span>
+          <svg id="filterChevronIcon" class="w-5 h-5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
         </button>
-        <div class="multi-panel" id="cityPanel" role="group" aria-label="Select host cities">
-          <input
-            type="text"
-            inputmode="search"
-            autocorrect="off"
-            autocapitalize="off"
-            class="multi-search"
-            id="citySearch"
-            placeholder="Search host cities..."
-          />
-          <div class="multi-actions">
-            <button type="button" class="mini-btn" id="citySelectAllBtn">Select all</button>
-            <button type="button" class="mini-btn" id="cityClearBtn">Clear</button>
+      </div>
+
+      <!-- Filter Form Content -->
+      <div id="filterBody" class="p-3.5 sm:p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-3.5 items-end">
+
+          <!-- Countries / Teams Multi-Select -->
+          <div class="relative lg:col-span-3" id="countryDropdownWrapper">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Countries / Teams
+            </span>
+            <button
+              type="button"
+              id="countryTrigger"
+              aria-expanded="false"
+              aria-controls="countryPanel"
+              class="w-full min-h-[44px] px-3 py-2 bg-slate-50 hover:bg-slate-100/80 border border-slate-300 rounded-xl flex items-center justify-between gap-2 text-left text-sm font-medium text-slate-800 transition focus:outline-none focus:ring-2 focus:ring-brand-600"
+            >
+              <span id="countryTriggerText" class="truncate">All Countries &amp; Teams</span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                <span id="countryBadge" class="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">All</span>
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+
+            <!-- Dropdown / Mobile Sheet Panel -->
+            <div
+              id="countryPanel"
+              role="group"
+              aria-label="Select countries or teams"
+              class="hidden sm:absolute sm:left-0 sm:right-0 sm:mt-1.5 mt-2 bg-white border border-slate-200 rounded-xl shadow-xl p-3 z-30"
+            >
+              <input
+                type="text"
+                inputmode="search"
+                autocorrect="off"
+                autocapitalize="off"
+                id="countrySearch"
+                placeholder="Search teams..."
+                class="w-full min-h-[40px] px-3 py-1.5 mb-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+              />
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex gap-1.5">
+                  <button type="button" id="countrySelectAllBtn" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 min-h-[34px]">
+                    Select all
+                  </button>
+                  <button type="button" id="countryClearBtn" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 min-h-[34px]">
+                    Clear
+                  </button>
+                </div>
+                <button type="button" id="countryDoneBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-brand-700 text-white min-h-[34px]">
+                  Done
+                </button>
+              </div>
+              <div id="countryOptions" class="max-h-56 overflow-y-auto custom-scroll divide-y divide-slate-100"></div>
+            </div>
           </div>
-          <div class="multi-options" id="cityOptions"></div>
+
+          <!-- Host Cities Multi-Select -->
+          <div class="relative lg:col-span-3" id="cityDropdownWrapper">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Host Cities
+            </span>
+            <button
+              type="button"
+              id="cityTrigger"
+              aria-expanded="false"
+              aria-controls="cityPanel"
+              class="w-full min-h-[44px] px-3 py-2 bg-slate-50 hover:bg-slate-100/80 border border-slate-300 rounded-xl flex items-center justify-between gap-2 text-left text-sm font-medium text-slate-800 transition focus:outline-none focus:ring-2 focus:ring-brand-600"
+            >
+              <span id="cityTriggerText" class="truncate">All Host Cities</span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                <span id="cityBadge" class="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">All</span>
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+
+            <div
+              id="cityPanel"
+              role="group"
+              aria-label="Select host cities"
+              class="hidden sm:absolute sm:left-0 sm:right-0 sm:mt-1.5 mt-2 bg-white border border-slate-200 rounded-xl shadow-xl p-3 z-30"
+            >
+              <input
+                type="text"
+                inputmode="search"
+                autocorrect="off"
+                autocapitalize="off"
+                id="citySearch"
+                placeholder="Search cities..."
+                class="w-full min-h-[40px] px-3 py-1.5 mb-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
+              />
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex gap-1.5">
+                  <button type="button" id="citySelectAllBtn" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 min-h-[34px]">
+                    Select all
+                  </button>
+                  <button type="button" id="cityClearBtn" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 min-h-[34px]">
+                    Clear
+                  </button>
+                </div>
+                <button type="button" id="cityDoneBtn" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-brand-700 text-white min-h-[34px]">
+                  Done
+                </button>
+              </div>
+              <div id="cityOptions" class="max-h-56 overflow-y-auto custom-scroll divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- Date Range Inputs (Side-by-Side on Mobile & Desktop) -->
+          <div class="grid grid-cols-2 gap-2.5 sm:col-span-2 lg:col-span-4">
+            <div class="min-w-0">
+              <label for="startDateFilter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Start Date
+              </label>
+              <input
+                type="date"
+                id="startDateFilter"
+                min="2027-06-24"
+                max="2027-07-25"
+                class="w-full min-w-0 min-h-[44px] px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600"
+              />
+            </div>
+            <div class="min-w-0">
+              <label for="endDateFilter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                End Date
+              </label>
+              <input
+                type="date"
+                id="endDateFilter"
+                min="2027-06-24"
+                max="2027-07-25"
+                class="w-full min-w-0 min-h-[44px] px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600"
+              />
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-2 sm:flex sm:col-span-2 lg:col-span-2 gap-2">
+            <button
+              type="button"
+              id="resetBtn"
+              class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-800 font-semibold text-xs sm:text-sm transition whitespace-nowrap"
+            >
+              Show All
+            </button>
+            <button
+              type="button"
+              id="defaultPresetBtn"
+              title="Restore default watchlist filter"
+              class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 active:scale-[0.99] text-slate-700 font-semibold text-xs sm:text-sm transition whitespace-nowrap"
+            >
+              Preset
+            </button>
+          </div>
+
         </div>
-      </div>
-
-      <div class="filter-group">
-        <label for="startDateFilter">Start Date</label>
-        <input type="date" id="startDateFilter" min="2027-06-24" max="2027-07-25" />
-      </div>
-
-      <div class="filter-group">
-        <label for="endDateFilter">End Date</label>
-        <input type="date" id="endDateFilter" min="2027-06-24" max="2027-07-25" />
-      </div>
-
-      <div class="action-btns">
-        <button type="button" id="resetBtn" class="reset-btn">Show All Games</button>
-        <button type="button" id="selectedGamesBtn" class="selected-games-btn" aria-pressed="false">Selected Games</button>
       </div>
     </section>
 
-    <div class="selected-chips" id="selectedChips" aria-label="Selected filters"></div>
+    <!-- Active Filter Chips (Removable Pills) -->
+    <div id="selectedChips" class="flex flex-wrap gap-1.5 mb-3 empty:hidden" aria-label="Active filters"></div>
 
-    <div class="summary-bar">
-      <div class="summary-count" id="summaryCount">Showing <strong>0</strong> matches</div>
+    <!-- Summary & Desktop Selected Games Toggle -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-0.5">
+      <div id="summaryCount" class="text-xs sm:text-sm text-slate-600">
+        Showing <strong class="text-slate-900">0</strong> matches
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="selectedGamesBtn"
+          aria-pressed="false"
+          class="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-slate-800 text-xs sm:text-sm font-semibold transition"
+        >
+          <span>★ My Selected Games</span>
+          <span id="selectedCountDesktop" class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
     </div>
 
-    <main class="matches-list-wrap">
-      <div class="matches-list" id="matchesList"></div>
+    <!-- Matches List Container -->
+    <main class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div id="matchesList" class="divide-y divide-slate-200"></div>
     </main>
+  </div>
+
+  <!-- Mobile Sticky Bottom Bar for Quick Access to Selected Games & Top -->
+  <div class="fixed bottom-0 inset-x-0 z-20 sm:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 shadow-lg">
+    <div class="flex items-center gap-2 max-w-lg mx-auto">
+      <button
+        type="button"
+        id="mobileSelectedGamesBtn"
+        aria-pressed="false"
+        class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]"
+      >
+        <span>★ My Games</span>
+        <span id="selectedCountMobile" class="bg-amber-200/80 text-amber-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button
+        type="button"
+        id="scrollTopBtn"
+        aria-label="Scroll to top"
+        class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center active:scale-[0.99]"
+      >
+        ↑ Top
+      </button>
+    </div>
   </div>
 
   <script>
@@ -669,19 +397,11 @@
         { match: 64, date: "Sunday 25 July 2027", isoDate: "2027-07-25", time: "12:00", stage: "Final", group: null, home: "W61", away: "W62", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" }
       ];
 
+      const STORAGE_KEY = "wwc2027_attending_matches_v1";
+
       const DEFAULT_COUNTRIES = [
-        "Canada",
-        "Brazil",
-        "England",
-        "France",
-        "Germany",
-        "Jamaica",
-        "Japan",
-        "Mexico",
-        "Netherlands",
-        "Spain",
-        "Sweden",
-        "USA"
+        "Canada", "Brazil", "England", "France", "Germany", "Jamaica",
+        "Japan", "Mexico", "Netherlands", "Spain", "Sweden", "USA"
       ];
       const EXCLUDED_DEFAULT_CITIES = new Set(["BELO HORIZONTE"]);
       const DEFAULT_START_DATE = "2027-06-26";
@@ -692,28 +412,62 @@
       const attendingMatches = new Set();
       let onlySelectedGames = false;
 
+      // Load saved attending games from localStorage safely
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) {
+          saved.forEach((k) => attendingMatches.add(k));
+        }
+      } catch (e) {
+        // Ignore storage access errors in private browsing modes
+      }
+
+      function saveAttendingMatches() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(attendingMatches)));
+        } catch (e) {
+          // Ignore storage quota/privacy errors
+        }
+      }
+
+      // DOM References
+      const mobileFilterToggle = document.getElementById("mobileFilterToggle");
+      const mobileCollapseChevronBtn = document.getElementById("mobileCollapseChevronBtn");
+      const filterChevronIcon = document.getElementById("filterChevronIcon");
+      const filterBody = document.getElementById("filterBody");
+      const activeFilterCountBadge = document.getElementById("activeFilterCountBadge");
+
+      const countryDropdownWrapper = document.getElementById("countryDropdownWrapper");
       const countryTrigger = document.getElementById("countryTrigger");
       const countryPanel = document.getElementById("countryPanel");
       const countrySearch = document.getElementById("countrySearch");
       const countryOptions = document.getElementById("countryOptions");
       const countrySelectAllBtn = document.getElementById("countrySelectAllBtn");
       const countryClearBtn = document.getElementById("countryClearBtn");
+      const countryDoneBtn = document.getElementById("countryDoneBtn");
       const countryTriggerText = document.getElementById("countryTriggerText");
       const countryBadge = document.getElementById("countryBadge");
 
+      const cityDropdownWrapper = document.getElementById("cityDropdownWrapper");
       const cityTrigger = document.getElementById("cityTrigger");
       const cityPanel = document.getElementById("cityPanel");
       const citySearch = document.getElementById("citySearch");
       const cityOptions = document.getElementById("cityOptions");
       const citySelectAllBtn = document.getElementById("citySelectAllBtn");
       const cityClearBtn = document.getElementById("cityClearBtn");
+      const cityDoneBtn = document.getElementById("cityDoneBtn");
       const cityTriggerText = document.getElementById("cityTriggerText");
       const cityBadge = document.getElementById("cityBadge");
 
       const startDateInput = document.getElementById("startDateFilter");
       const endDateInput = document.getElementById("endDateFilter");
       const resetBtn = document.getElementById("resetBtn");
+      const defaultPresetBtn = document.getElementById("defaultPresetBtn");
       const selectedGamesBtn = document.getElementById("selectedGamesBtn");
+      const mobileSelectedGamesBtn = document.getElementById("mobileSelectedGamesBtn");
+      const selectedCountDesktop = document.getElementById("selectedCountDesktop");
+      const selectedCountMobile = document.getElementById("selectedCountMobile");
+      const scrollTopBtn = document.getElementById("scrollTopBtn");
       const selectedChips = document.getElementById("selectedChips");
       const listEl = document.getElementById("matchesList");
       const summaryCount = document.getElementById("summaryCount");
@@ -729,10 +483,37 @@
         return /^(?:\d|W\d|RU)/i.test(String(name).trim());
       }
 
+      function formatShortDate(isoDate, fallback) {
+        if (!isoDate) return fallback;
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dateObj = new Date(Date.UTC(y, m - 1, d));
+        return dateObj.toLocaleDateString("en-GB", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          timeZone: "UTC"
+        });
+      }
+
       function setOnlySelectedGames(active) {
         onlySelectedGames = active;
-        selectedGamesBtn.classList.toggle("active", onlySelectedGames);
-        selectedGamesBtn.setAttribute("aria-pressed", String(onlySelectedGames));
+        [selectedGamesBtn, mobileSelectedGamesBtn].forEach((btn) => {
+          if (!btn) return;
+          btn.setAttribute("aria-pressed", String(onlySelectedGames));
+          if (onlySelectedGames) {
+            btn.classList.add("bg-amber-400", "border-amber-500", "text-slate-950");
+            btn.classList.remove("bg-white", "bg-slate-50", "border-slate-300");
+          } else {
+            btn.classList.remove("bg-amber-400", "border-amber-500", "text-slate-950");
+            btn.classList.add("border-slate-300");
+          }
+        });
+      }
+
+      function updateSelectedCounts() {
+        const count = String(attendingMatches.size);
+        if (selectedCountDesktop) selectedCountDesktop.textContent = count;
+        if (selectedCountMobile) selectedCountMobile.textContent = count;
       }
 
       function buildCheckboxList(container, items, selectedSet, searchQuery) {
@@ -742,21 +523,20 @@
 
         if (!visibleItems.length) {
           const empty = document.createElement("div");
-          empty.style.padding = "8px";
-          empty.style.color = "var(--muted)";
-          empty.style.fontSize = "0.84rem";
-          empty.textContent = "No matches";
+          empty.className = "py-3 px-2 text-xs text-slate-500 text-center";
+          empty.textContent = "No matching options";
           container.appendChild(empty);
           return;
         }
 
         visibleItems.forEach((item) => {
           const label = document.createElement("label");
-          label.className = "multi-option";
+          label.className = "flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-slate-50 active:bg-slate-100 cursor-pointer select-none min-h-[44px]";
 
           const checkbox = document.createElement("input");
           checkbox.type = "checkbox";
           checkbox.checked = selectedSet.has(item);
+          checkbox.className = "w-5 h-5 rounded border-slate-300 text-brand-700 focus:ring-brand-600 shrink-0";
           checkbox.addEventListener("change", () => {
             if (checkbox.checked) {
               selectedSet.add(item);
@@ -768,6 +548,7 @@
           });
 
           const text = document.createElement("span");
+          text.className = "text-sm font-medium text-slate-800";
           text.textContent = item;
 
           label.appendChild(checkbox);
@@ -804,8 +585,7 @@
           countryTriggerText.textContent = "All Countries & Teams";
           countryBadge.textContent = "All";
         } else if (selectedCountries.size === 1) {
-          const only = Array.from(selectedCountries)[0];
-          countryTriggerText.textContent = only;
+          countryTriggerText.textContent = Array.from(selectedCountries)[0];
           countryBadge.textContent = "1";
         } else {
           countryTriggerText.textContent = `${selectedCountries.size} teams selected`;
@@ -816,17 +596,109 @@
           cityTriggerText.textContent = "All Host Cities";
           cityBadge.textContent = "All";
         } else if (selectedCities.size === 1) {
-          const onlyCity = Array.from(selectedCities)[0];
-          cityTriggerText.textContent = onlyCity;
+          cityTriggerText.textContent = Array.from(selectedCities)[0];
           cityBadge.textContent = "1";
         } else {
           cityTriggerText.textContent = `${selectedCities.size} cities selected`;
           cityBadge.textContent = String(selectedCities.size);
         }
+
+        // Update mobile filter count badge
+        let activeGroups = 0;
+        if (selectedCountries.size > 0) activeGroups++;
+        if (selectedCities.size > 0) activeGroups++;
+        if (startDateInput.value) activeGroups++;
+        if (endDateInput.value) activeGroups++;
+
+        if (activeGroups > 0) {
+          activeFilterCountBadge.textContent = String(activeGroups);
+          activeFilterCountBadge.classList.remove("hidden");
+        } else {
+          activeFilterCountBadge.classList.add("hidden");
+        }
+      }
+
+      function createChip(label, onRemove) {
+        const chip = document.createElement("span");
+        chip.className = "inline-flex items-center gap-1.5 bg-brand-50 text-brand-700 border border-brand-200 text-xs font-semibold pl-2.5 pr-1.5 py-1 rounded-full";
+
+        const text = document.createElement("span");
+        text.textContent = label;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("aria-label", `Remove ${label} filter`);
+        btn.className = "w-5 h-5 rounded-full hover:bg-brand-100 flex items-center justify-center text-brand-700 font-bold leading-none";
+        btn.textContent = "×";
+        btn.addEventListener("click", onRemove);
+
+        chip.appendChild(text);
+        chip.appendChild(btn);
+        return chip;
       }
 
       function renderSelectedChips() {
         selectedChips.textContent = "";
+        if (onlySelectedGames) return;
+
+        if (startDateInput.value) {
+          selectedChips.appendChild(
+            createChip(`From ${formatShortDate(startDateInput.value, startDateInput.value)}`, () => {
+              startDateInput.value = "";
+              renderMatches();
+            })
+          );
+        }
+
+        if (endDateInput.value) {
+          selectedChips.appendChild(
+            createChip(`Until ${formatShortDate(endDateInput.value, endDateInput.value)}`, () => {
+              endDateInput.value = "";
+              renderMatches();
+            })
+          );
+        }
+
+        // Show compact summary chips if many teams/cities selected, or individual chips if <= 4
+        if (selectedCountries.size > 0 && selectedCountries.size <= 4) {
+          selectedCountries.forEach((team) => {
+            selectedChips.appendChild(
+              createChip(team, () => {
+                selectedCountries.delete(team);
+                buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
+                renderMatches();
+              })
+            );
+          });
+        } else if (selectedCountries.size > 4) {
+          selectedChips.appendChild(
+            createChip(`${selectedCountries.size} Teams`, () => {
+              selectedCountries.clear();
+              buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
+              renderMatches();
+            })
+          );
+        }
+
+        if (selectedCities.size > 0 && selectedCities.size <= 3) {
+          selectedCities.forEach((city) => {
+            selectedChips.appendChild(
+              createChip(city, () => {
+                selectedCities.delete(city);
+                buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
+                renderMatches();
+              })
+            );
+          });
+        } else if (selectedCities.size > 3) {
+          selectedChips.appendChild(
+            createChip(`${selectedCities.size} Cities`, () => {
+              selectedCities.clear();
+              buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
+              renderMatches();
+            })
+          );
+        }
       }
 
       function applyDefaultFilters() {
@@ -867,6 +739,7 @@
       function renderMatches() {
         updateTriggerLabels();
         renderSelectedChips();
+        updateSelectedCounts();
 
         const startDate = startDateInput ? startDateInput.value : "";
         const endDate = endDateInput ? endDateInput.value : "";
@@ -896,16 +769,18 @@
           return matchesCountry && matchesCity && matchesStartDate && matchesEndDate;
         });
 
-        summaryCount.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${MATCHES.length}</strong> matches`;
+        summaryCount.innerHTML = onlySelectedGames
+          ? `Showing <strong class="text-slate-900">${filtered.length}</strong> bookmarked match${filtered.length === 1 ? "" : "es"}`
+          : `Showing <strong class="text-slate-900">${filtered.length}</strong> of <strong class="text-slate-900">${MATCHES.length}</strong> matches`;
 
         listEl.textContent = "";
 
         if (!filtered.length) {
           const empty = document.createElement("div");
-          empty.className = "empty-state";
+          empty.className = "py-12 px-5 text-center text-slate-500 text-sm";
           empty.textContent = onlySelectedGames
-            ? 'No games selected yet. Tap any game row to highlight it in light yellow.'
-            : 'No matches match the current filter combination. Tap "Show All Games" to view every match.';
+            ? 'No bookmarked games yet. Tap any match card to highlight it in yellow.'
+            : 'No matches match your current filters. Tap "Show All" to view every fixture.';
           listEl.appendChild(empty);
           return;
         }
@@ -924,11 +799,13 @@
           const isAttending = attendingMatches.has(matchKey);
 
           const row = document.createElement("div");
-          row.className = [
-            "match-line",
-            dateToggle ? "date-band-alt" : "",
-            isAttending ? "attending" : ""
-          ].filter(Boolean).join(" ");
+          const baseBg = isAttending
+            ? "bg-amber-50 hover:bg-amber-100/70"
+            : dateToggle
+              ? "bg-slate-100/85 hover:bg-slate-200/60"
+              : "bg-white hover:bg-slate-50";
+
+          row.className = `${baseBg} p-3.5 sm:px-5 sm:py-3.5 cursor-pointer select-none transition-colors duration-150 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-4`;
           row.setAttribute("role", "button");
           row.setAttribute("tabindex", "0");
           row.setAttribute("aria-pressed", String(isAttending));
@@ -939,6 +816,7 @@
             } else {
               attendingMatches.add(matchKey);
             }
+            saveAttendingMatches();
             renderMatches();
           };
 
@@ -950,76 +828,148 @@
             }
           });
 
-          const dtWrap = document.createElement("div");
-          dtWrap.className = "match-datetime";
+          // Top Row on Mobile / Left Section on Desktop: Date, Time & Star Status
+          const topMeta = document.createElement("div");
+          topMeta.className = "flex items-center justify-between md:justify-start gap-2.5 md:w-64 shrink-0";
+
+          const dtGroup = document.createElement("div");
+          dtGroup.className = "flex items-center gap-2";
 
           const dateSpan = document.createElement("span");
-          dateSpan.className = "match-date";
-          dateSpan.textContent = m.date;
+          dateSpan.className = "text-xs sm:text-sm font-medium text-slate-600";
+          // Compact date on mobile, full date on tablet/desktop
+          const shortDate = formatShortDate(m.isoDate, m.date);
+          dateSpan.innerHTML = `<span class="sm:hidden">${shortDate}</span><span class="hidden sm:inline">${m.date}</span>`;
 
           const timeSpan = document.createElement("span");
-          timeSpan.className = "match-time";
+          timeSpan.className = "text-xs font-bold text-slate-900 bg-slate-200/80 px-2 py-0.5 rounded-md tabular-nums";
           timeSpan.textContent = m.time;
 
-          dtWrap.appendChild(dateSpan);
-          dtWrap.appendChild(timeSpan);
+          dtGroup.appendChild(dateSpan);
+          dtGroup.appendChild(timeSpan);
 
+          // Mobile-only stage badge + star indicator
+          const mobileRightMeta = document.createElement("div");
+          mobileRightMeta.className = "flex items-center gap-1.5 md:hidden";
+
+          const stagePill = document.createElement("span");
+          stagePill.className = "text-[11px] font-medium text-slate-500";
+          stagePill.textContent = m.group || m.stage;
+
+          const mobileStar = document.createElement("span");
+          mobileStar.className = isAttending
+            ? "text-amber-500 text-base leading-none"
+            : "text-slate-300 text-base leading-none";
+          mobileStar.textContent = isAttending ? "★" : "☆";
+
+          mobileRightMeta.appendChild(stagePill);
+          mobileRightMeta.appendChild(mobileStar);
+
+          topMeta.appendChild(dtGroup);
+          topMeta.appendChild(mobileRightMeta);
+
+          // Center Section: Teams Matchup
           const teamsWrap = document.createElement("div");
-          teamsWrap.className = "match-teams";
+          teamsWrap.className = "flex items-center justify-between md:justify-center gap-2.5 flex-1 min-w-0 py-0.5 md:py-0";
 
           const homeSpan = document.createElement("span");
-          homeSpan.className = "team-home";
+          homeSpan.className = "font-bold text-base sm:text-sm md:text-[15px] text-slate-900 text-left md:text-right flex-1 leading-tight break-words";
           homeSpan.textContent = m.home;
 
           const vsSpan = document.createElement("span");
-          vsSpan.className = "vs-sep";
+          vsSpan.className = "text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded-full shrink-0";
           vsSpan.textContent = "vs";
 
           const awaySpan = document.createElement("span");
-          awaySpan.className = "team-away";
+          awaySpan.className = "font-bold text-base sm:text-sm md:text-[15px] text-slate-900 text-right md:text-left flex-1 leading-tight break-words";
           awaySpan.textContent = m.away;
 
           teamsWrap.appendChild(homeSpan);
           teamsWrap.appendChild(vsSpan);
           teamsWrap.appendChild(awaySpan);
 
+          // Bottom Row on Mobile / Right Section on Desktop: Stadium, City & Desktop Star
+          const venueWrap = document.createElement("div");
+          venueWrap.className = "flex items-center justify-between md:justify-end gap-2 md:w-64 shrink-0 pt-1 md:pt-0 border-t border-slate-200/60 md:border-none";
+
+          const stadiumSpan = document.createElement("span");
+          stadiumSpan.className = "text-xs text-slate-500 truncate";
+          stadiumSpan.textContent = m.stadium;
+
+          const cityRightGroup = document.createElement("div");
+          cityRightGroup.className = "flex items-center gap-2 shrink-0";
+
           const citySpan = document.createElement("span");
-          citySpan.className = "match-city";
+          citySpan.className = "bg-slate-200/80 text-slate-800 text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-md whitespace-nowrap";
           citySpan.textContent = m.city;
 
-          row.appendChild(dtWrap);
+          const desktopStar = document.createElement("span");
+          desktopStar.className = `hidden md:inline-block text-lg leading-none ${isAttending ? "text-amber-500" : "text-slate-300"}`;
+          desktopStar.textContent = isAttending ? "★" : "☆";
+
+          cityRightGroup.appendChild(citySpan);
+          cityRightGroup.appendChild(desktopStar);
+
+          venueWrap.appendChild(stadiumSpan);
+          venueWrap.appendChild(cityRightGroup);
+
+          row.appendChild(topMeta);
           row.appendChild(teamsWrap);
-          row.appendChild(citySpan);
+          row.appendChild(venueWrap);
           listEl.appendChild(row);
         });
       }
 
-      function bindToggle(trigger, panel) {
-        let handledTouch = false;
-        const toggle = () => {
-          const isOpen = panel.classList.contains("open");
-          panel.classList.toggle("open", !isOpen);
-          trigger.setAttribute("aria-expanded", String(!isOpen));
-        };
-
-        trigger.addEventListener("touchend", (e) => {
-          e.preventDefault();
-          handledTouch = true;
-          toggle();
-          setTimeout(() => {
-            handledTouch = false;
-          }, 300);
-        }, { passive: false });
-
-        trigger.addEventListener("click", () => {
-          if (handledTouch) return;
-          toggle();
-        });
+      // Panel open/close helpers
+      function closePanel(trigger, panel) {
+        panel.classList.add("hidden");
+        trigger.setAttribute("aria-expanded", "false");
       }
 
-      bindToggle(countryTrigger, countryPanel);
-      bindToggle(cityTrigger, cityPanel);
+      function togglePanel(trigger, panel, otherTrigger, otherPanel) {
+        const isClosed = panel.classList.contains("hidden");
+        if (otherPanel && !otherPanel.classList.contains("hidden")) {
+          closePanel(otherTrigger, otherPanel);
+        }
+        panel.classList.toggle("hidden", !isClosed);
+        trigger.setAttribute("aria-expanded", String(isClosed));
+      }
 
+      countryTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePanel(countryTrigger, countryPanel, cityTrigger, cityPanel);
+      });
+
+      cityTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePanel(cityTrigger, cityPanel, countryTrigger, countryPanel);
+      });
+
+      countryDoneBtn.addEventListener("click", () => closePanel(countryTrigger, countryPanel));
+      cityDoneBtn.addEventListener("click", () => closePanel(cityTrigger, cityPanel));
+
+      // Close dropdowns when tapping outside
+      document.addEventListener("click", (e) => {
+        if (!countryDropdownWrapper.contains(e.target)) {
+          closePanel(countryTrigger, countryPanel);
+        }
+        if (!cityDropdownWrapper.contains(e.target)) {
+          closePanel(cityTrigger, cityPanel);
+        }
+      });
+
+      // Mobile Filter Accordion Toggle
+      function toggleMobileFilterAccordion() {
+        const isHidden = filterBody.classList.contains("hidden");
+        filterBody.classList.toggle("hidden", !isHidden);
+        mobileFilterToggle.setAttribute("aria-expanded", String(isHidden));
+        filterChevronIcon.classList.toggle("rotate-180", isHidden);
+      }
+
+      mobileFilterToggle.addEventListener("click", toggleMobileFilterAccordion);
+      mobileCollapseChevronBtn.addEventListener("click", toggleMobileFilterAccordion);
+
+      // Search inputs inside multi-selects
       countrySearch.addEventListener("input", () => {
         buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
       });
@@ -1030,10 +980,8 @@
 
       countrySelectAllBtn.addEventListener("click", () => {
         const q = (countrySearch.value || "").trim().toLowerCase();
-        const targets = q
-          ? allCountries.filter((item) => item.toLowerCase().includes(q))
-          : allCountries;
-        targets.forEach((item) => selectedCountries.add(item));
+        const targets = q ? allCountries.filter((i) => i.toLowerCase().includes(q)) : allCountries;
+        targets.forEach((i) => selectedCountries.add(i));
         setOnlySelectedGames(false);
         buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
         renderMatches();
@@ -1048,10 +996,8 @@
 
       citySelectAllBtn.addEventListener("click", () => {
         const q = (citySearch.value || "").trim().toLowerCase();
-        const targets = q
-          ? allCities.filter((item) => item.toLowerCase().includes(q))
-          : allCities;
-        targets.forEach((item) => selectedCities.add(item));
+        const targets = q ? allCities.filter((i) => i.toLowerCase().includes(q)) : allCities;
+        targets.forEach((i) => selectedCities.add(i));
         setOnlySelectedGames(false);
         buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
         renderMatches();
@@ -1073,12 +1019,28 @@
       startDateInput.addEventListener("change", handleDateChange);
       endDateInput.addEventListener("input", handleDateChange);
       endDateInput.addEventListener("change", handleDateChange);
-      resetBtn.addEventListener("click", showAllGames);
 
-      selectedGamesBtn.addEventListener("click", () => {
+      resetBtn.addEventListener("click", showAllGames);
+      defaultPresetBtn.addEventListener("click", applyDefaultFilters);
+
+      const toggleSelectedView = () => {
         setOnlySelectedGames(!onlySelectedGames);
         renderMatches();
+      };
+
+      selectedGamesBtn.addEventListener("click", toggleSelectedView);
+      mobileSelectedGamesBtn.addEventListener("click", toggleSelectedView);
+
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
+
+      // Start collapsed on narrow mobile screens (< 640px) so matches are immediately visible
+      if (window.innerWidth < 640) {
+        filterBody.classList.add("hidden");
+        mobileFilterToggle.setAttribute("aria-expanded", "false");
+        filterChevronIcon.classList.remove("rotate-180");
+      }
 
       populateFilters();
       applyDefaultFilters();
