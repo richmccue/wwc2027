@@ -10,6 +10,7 @@
       --surface: #ffffff;
       --surface-alt: #eef2f8;
       --date-alt: #c6c8ca;
+      --attending-bg: #fefce8;
       --ink: #111827;
       --muted: #5b6577;
       --accent: #1338be;
@@ -174,7 +175,8 @@
 
     .multi-actions {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -235,21 +237,33 @@
       min-height: 18px;
     }
 
-    .reset-btn {
+    .action-btns {
+      display: flex;
+      gap: 10px;
       margin-top: 22px;
+      flex: 0 0 auto;
+    }
+
+    .reset-btn, .selected-games-btn {
       background: var(--surface-alt);
       font-weight: 600;
       font-size: 0.92rem;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       flex: 0 0 auto;
       width: auto;
       white-space: nowrap;
     }
 
-    .reset-btn:hover {
+    .reset-btn:hover, .selected-games-btn:hover {
       background: var(--accent-soft);
       color: var(--accent);
+    }
+
+    .selected-games-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
 
     .selected-chips {
@@ -327,11 +341,22 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.88rem;
       background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
       transition: background 0.12s ease;
     }
 
     .match-line.date-band-alt {
       background: var(--date-alt);
+    }
+
+    .match-line.attending,
+    .match-line.date-band-alt.attending,
+    .match-line.attending:hover,
+    .match-line.date-band-alt.attending:hover {
+      background: var(--attending-bg);
     }
 
     .match-line:last-child {
@@ -417,9 +442,14 @@
     }
 
     @media (max-width: 900px) {
-      .reset-btn {
+      .action-btns {
         margin-top: 0;
         width: 100%;
+      }
+
+      .reset-btn, .selected-games-btn {
+        flex: 1 1 0;
+        width: auto;
       }
     }
 
@@ -479,7 +509,7 @@
   <div class="app">
     <header>
       <h1>FIFA Women's World Cup Brazil 2027™ — Fixtures</h1>
-      <p>Filter by country/team, host city, or start/end date, or tap "Show All Games" to view the full schedule.</p>
+      <p>Tap any game to highlight it in light yellow as a match you want to attend, filter by country/team, host city, or date, or tap "Show All Games".</p>
     </header>
 
     <section class="filters" aria-label="Fixture filters">
@@ -506,7 +536,8 @@
             placeholder="Search countries or teams..."
           />
           <div class="multi-actions">
-            <button type="button" class="mini-btn" id="countryClearBtn">Clear selection</button>
+            <button type="button" class="mini-btn" id="countrySelectAllBtn">Select all</button>
+            <button type="button" class="mini-btn" id="countryClearBtn">Clear</button>
           </div>
           <div class="multi-options" id="countryOptions"></div>
         </div>
@@ -535,7 +566,8 @@
             placeholder="Search host cities..."
           />
           <div class="multi-actions">
-            <button type="button" class="mini-btn" id="cityClearBtn">Clear selection</button>
+            <button type="button" class="mini-btn" id="citySelectAllBtn">Select all</button>
+            <button type="button" class="mini-btn" id="cityClearBtn">Clear</button>
           </div>
           <div class="multi-options" id="cityOptions"></div>
         </div>
@@ -551,14 +583,16 @@
         <input type="date" id="endDateFilter" min="2027-06-24" max="2027-07-25" />
       </div>
 
-      <button type="button" id="resetBtn" class="reset-btn">Show All Games</button>
+      <div class="action-btns">
+        <button type="button" id="resetBtn" class="reset-btn">Show All Games</button>
+        <button type="button" id="selectedGamesBtn" class="selected-games-btn" aria-pressed="false">Selected Games</button>
+      </div>
     </section>
 
     <div class="selected-chips" id="selectedChips" aria-label="Selected filters"></div>
 
     <div class="summary-bar">
       <div class="summary-count" id="summaryCount">Showing <strong>0</strong> matches</div>
-      <div id="activeFilterNote"></div>
     </div>
 
     <main class="matches-list-wrap">
@@ -655,11 +689,14 @@
 
       const selectedCountries = new Set();
       const selectedCities = new Set();
+      const attendingMatches = new Set();
+      let onlySelectedGames = false;
 
       const countryTrigger = document.getElementById("countryTrigger");
       const countryPanel = document.getElementById("countryPanel");
       const countrySearch = document.getElementById("countrySearch");
       const countryOptions = document.getElementById("countryOptions");
+      const countrySelectAllBtn = document.getElementById("countrySelectAllBtn");
       const countryClearBtn = document.getElementById("countryClearBtn");
       const countryTriggerText = document.getElementById("countryTriggerText");
       const countryBadge = document.getElementById("countryBadge");
@@ -668,6 +705,7 @@
       const cityPanel = document.getElementById("cityPanel");
       const citySearch = document.getElementById("citySearch");
       const cityOptions = document.getElementById("cityOptions");
+      const citySelectAllBtn = document.getElementById("citySelectAllBtn");
       const cityClearBtn = document.getElementById("cityClearBtn");
       const cityTriggerText = document.getElementById("cityTriggerText");
       const cityBadge = document.getElementById("cityBadge");
@@ -675,16 +713,26 @@
       const startDateInput = document.getElementById("startDateFilter");
       const endDateInput = document.getElementById("endDateFilter");
       const resetBtn = document.getElementById("resetBtn");
+      const selectedGamesBtn = document.getElementById("selectedGamesBtn");
       const selectedChips = document.getElementById("selectedChips");
       const listEl = document.getElementById("matchesList");
       const summaryCount = document.getElementById("summaryCount");
-      const activeFilterNote = document.getElementById("activeFilterNote");
 
       let allCountries = [];
       let allCities = [];
 
+      function getMatchKey(m) {
+        return `${m.match}|${m.isoDate}|${m.time}|${m.home}|${m.away}`;
+      }
+
       function isExcludedCountryOption(name) {
         return /^(?:\d|W\d|RU)/i.test(String(name).trim());
+      }
+
+      function setOnlySelectedGames(active) {
+        onlySelectedGames = active;
+        selectedGamesBtn.classList.toggle("active", onlySelectedGames);
+        selectedGamesBtn.setAttribute("aria-pressed", String(onlySelectedGames));
       }
 
       function buildCheckboxList(container, items, selectedSet, searchQuery) {
@@ -715,6 +763,7 @@
             } else {
               selectedSet.delete(item);
             }
+            setOnlySelectedGames(false);
             renderMatches();
           });
 
@@ -776,59 +825,12 @@
         }
       }
 
-      function addChip(prefix, value, onRemove) {
-        const chip = document.createElement("span");
-        chip.className = "chip";
-
-        const labelSpan = document.createElement("span");
-        labelSpan.textContent = prefix ? `${prefix}: ${value}` : value;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.setAttribute("aria-label", `Remove ${value}`);
-        btn.textContent = "×";
-        btn.addEventListener("click", onRemove);
-
-        chip.appendChild(labelSpan);
-        chip.appendChild(btn);
-        selectedChips.appendChild(chip);
-      }
-
       function renderSelectedChips() {
         selectedChips.textContent = "";
-
-        Array.from(selectedCountries).forEach((c) => {
-          addChip("Team", c, () => {
-            selectedCountries.delete(c);
-            buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
-            renderMatches();
-          });
-        });
-
-        Array.from(selectedCities).forEach((city) => {
-          addChip("City", city, () => {
-            selectedCities.delete(city);
-            buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
-            renderMatches();
-          });
-        });
-
-        if (startDateInput.value) {
-          addChip("From", startDateInput.value, () => {
-            startDateInput.value = "";
-            renderMatches();
-          });
-        }
-
-        if (endDateInput.value) {
-          addChip("To", endDateInput.value, () => {
-            endDateInput.value = "";
-            renderMatches();
-          });
-        }
       }
 
       function applyDefaultFilters() {
+        setOnlySelectedGames(false);
         selectedCountries.clear();
         DEFAULT_COUNTRIES.forEach((c) => {
           if (allCountries.includes(c)) selectedCountries.add(c);
@@ -850,6 +852,7 @@
       }
 
       function showAllGames() {
+        setOnlySelectedGames(false);
         selectedCountries.clear();
         selectedCities.clear();
         startDateInput.value = "";
@@ -873,6 +876,11 @@
           const away = String(m.away).trim();
           const city = String(m.city).trim();
           const isoDate = String(m.isoDate).trim();
+          const matchKey = getMatchKey(m);
+
+          if (onlySelectedGames) {
+            return attendingMatches.has(matchKey);
+          }
 
           const matchesCountry =
             !selectedCountries.size ||
@@ -890,20 +898,14 @@
 
         summaryCount.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${MATCHES.length}</strong> matches`;
 
-        const activeParts = [];
-        if (selectedCountries.size) activeParts.push(`Teams (${selectedCountries.size}): ${Array.from(selectedCountries).join(", ")}`);
-        if (selectedCities.size) activeParts.push(`Cities (${selectedCities.size}): ${Array.from(selectedCities).join(", ")}`);
-        if (startDate || endDate) activeParts.push(`Dates: ${startDate || "Start"} → ${endDate || "End"}`);
-        activeFilterNote.textContent = activeParts.length
-          ? `Active filters: ${activeParts.join(" · ")}`
-          : "Showing all games for all teams";
-
         listEl.textContent = "";
 
         if (!filtered.length) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
-          empty.textContent = 'No matches match the current filter combination. Tap "Show All Games" to view every match.';
+          empty.textContent = onlySelectedGames
+            ? 'No games selected yet. Tap any game row to highlight it in light yellow.'
+            : 'No matches match the current filter combination. Tap "Show All Games" to view every match.';
           listEl.appendChild(empty);
           return;
         }
@@ -918,9 +920,35 @@
           }
           prevDateKey = dateKey;
 
+          const matchKey = getMatchKey(m);
+          const isAttending = attendingMatches.has(matchKey);
+
           const row = document.createElement("div");
-          row.className = dateToggle ? "match-line date-band-alt" : "match-line";
-          row.setAttribute("role", "row");
+          row.className = [
+            "match-line",
+            dateToggle ? "date-band-alt" : "",
+            isAttending ? "attending" : ""
+          ].filter(Boolean).join(" ");
+          row.setAttribute("role", "button");
+          row.setAttribute("tabindex", "0");
+          row.setAttribute("aria-pressed", String(isAttending));
+
+          const toggleAttending = () => {
+            if (attendingMatches.has(matchKey)) {
+              attendingMatches.delete(matchKey);
+            } else {
+              attendingMatches.add(matchKey);
+            }
+            renderMatches();
+          };
+
+          row.addEventListener("click", toggleAttending);
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleAttending();
+            }
+          });
 
           const dtWrap = document.createElement("div");
           dtWrap.className = "match-datetime";
@@ -1000,23 +1028,57 @@
         buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
       });
 
+      countrySelectAllBtn.addEventListener("click", () => {
+        const q = (countrySearch.value || "").trim().toLowerCase();
+        const targets = q
+          ? allCountries.filter((item) => item.toLowerCase().includes(q))
+          : allCountries;
+        targets.forEach((item) => selectedCountries.add(item));
+        setOnlySelectedGames(false);
+        buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
+        renderMatches();
+      });
+
       countryClearBtn.addEventListener("click", () => {
         selectedCountries.clear();
+        setOnlySelectedGames(false);
         buildCheckboxList(countryOptions, allCountries, selectedCountries, countrySearch.value);
+        renderMatches();
+      });
+
+      citySelectAllBtn.addEventListener("click", () => {
+        const q = (citySearch.value || "").trim().toLowerCase();
+        const targets = q
+          ? allCities.filter((item) => item.toLowerCase().includes(q))
+          : allCities;
+        targets.forEach((item) => selectedCities.add(item));
+        setOnlySelectedGames(false);
+        buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
         renderMatches();
       });
 
       cityClearBtn.addEventListener("click", () => {
         selectedCities.clear();
+        setOnlySelectedGames(false);
         buildCheckboxList(cityOptions, allCities, selectedCities, citySearch.value);
         renderMatches();
       });
 
-      startDateInput.addEventListener("input", renderMatches);
-      startDateInput.addEventListener("change", renderMatches);
-      endDateInput.addEventListener("input", renderMatches);
-      endDateInput.addEventListener("change", renderMatches);
+      const handleDateChange = () => {
+        setOnlySelectedGames(false);
+        renderMatches();
+      };
+
+      startDateInput.addEventListener("input", handleDateChange);
+      startDateInput.addEventListener("change", handleDateChange);
+      endDateInput.addEventListener("input", handleDateChange);
+      endDateInput.addEventListener("change", handleDateChange);
       resetBtn.addEventListener("click", showAllGames);
+
+      selectedGamesBtn.addEventListener("click", () => {
+        setOnlySelectedGames(!onlySelectedGames);
+        renderMatches();
+      });
 
       populateFilters();
       applyDefaultFilters();
