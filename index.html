@@ -398,6 +398,7 @@
       ];
 
       const STORAGE_KEY = "wwc2027_attending_matches_v1";
+      const FILTERS_STORAGE_KEY = "wwc2027_filters_v1";
 
       const DEFAULT_COUNTRIES = [
         "Canada", "Brazil", "England", "France", "Germany", "Jamaica",
@@ -427,6 +428,58 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(attendingMatches)));
         } catch (e) {
           // Ignore storage quota/privacy errors
+        }
+      }
+
+      function saveFilterState() {
+        try {
+          const state = {
+            selectedCountries: Array.from(selectedCountries),
+            selectedCities: Array.from(selectedCities),
+            startDate: startDateInput ? startDateInput.value : "",
+            endDate: endDateInput ? endDateInput.value : "",
+            onlySelectedGames: Boolean(onlySelectedGames)
+          };
+          localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota/privacy errors
+        }
+      }
+
+      function loadFilterState() {
+        try {
+          const raw = localStorage.getItem(FILTERS_STORAGE_KEY);
+          if (!raw) return false;
+          const state = JSON.parse(raw);
+          if (!state || typeof state !== "object") return false;
+
+          selectedCountries.clear();
+          if (Array.isArray(state.selectedCountries)) {
+            state.selectedCountries.forEach((c) => {
+              if (allCountries.includes(c)) selectedCountries.add(c);
+            });
+          }
+
+          selectedCities.clear();
+          if (Array.isArray(state.selectedCities)) {
+            state.selectedCities.forEach((c) => {
+              if (allCities.includes(c)) selectedCities.add(c);
+            });
+          }
+
+          if (startDateInput && typeof state.startDate === "string") {
+            startDateInput.value = state.startDate;
+          }
+          if (endDateInput && typeof state.endDate === "string") {
+            endDateInput.value = state.endDate;
+          }
+          setOnlySelectedGames(Boolean(state.onlySelectedGames));
+
+          buildCheckboxList(countryOptions, allCountries, selectedCountries, "");
+          buildCheckboxList(cityOptions, allCities, selectedCities, "");
+          return true;
+        } catch (e) {
+          return false;
         }
       }
 
@@ -738,6 +791,7 @@
       function renderMatches() {
         updateTriggerLabels();
         updateSelectedCounts();
+        saveFilterState();
 
         const startDate = startDateInput ? startDateInput.value : "";
         const endDate = endDateInput ? endDateInput.value : "";
@@ -1041,9 +1095,11 @@
       }
 
       populateFilters();
-      showAllGames();
-      startDateInput.value = DEFAULT_START_DATE;
-      endDateInput.value = DEFAULT_END_DATE;
+      if (!loadFilterState()) {
+        showAllGames();
+        startDateInput.value = DEFAULT_START_DATE;
+        endDateInput.value = DEFAULT_END_DATE;
+      }
       renderMatches();
     })();
   </script>
