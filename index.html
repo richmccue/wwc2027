@@ -82,7 +82,7 @@
         </div>
       </div>
       <p class="mt-2 text-xs sm:text-sm text-blue-100 leading-relaxed max-w-3xl">
-        Tap any match card to bookmark games you want to attend. Filter by teams, host cities, or dates—your selections save automatically on this device.
+        Tap any match card to bookmark games you want to attend. All kickoff times are shown in Brazil Time (BRT, UTC−3).
       </p>
     </header>
 
@@ -331,70 +331,70 @@
   <script>
     (function () {
       const MATCHES = [
-        { match: 1, date: "Thursday 24 June 2027", isoDate: "2027-06-24", time: "12:00", stage: "First Stage", group: "Group A", home: "Brazil", away: "New Zealand", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 3, date: "Friday 25 June 2027", isoDate: "2027-06-25", time: "09:00", stage: "First Stage", group: "Group B", home: "Colombia", away: "Denmark", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 4, date: "Friday 25 June 2027", isoDate: "2027-06-25", time: "12:00", stage: "First Stage", group: "Group B", home: "England", away: "Morocco", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 2, date: "Friday 25 June 2027", isoDate: "2027-06-25", time: "16:00", stage: "First Stage", group: "Group A", home: "DPR Korea", away: "A4 - PO 1 (AUT/SLV)", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 7, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "08:30", stage: "First Stage", group: "Group D", home: "Italy", away: "D4 - PO 2 (VEN/RSA)", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 5, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "11:00", stage: "First Stage", group: "Group C", home: "Spain", away: "Australia", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 6, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "14:00", stage: "First Stage", group: "Group C", home: "Malawi", away: "Argentina", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 8, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "17:00", stage: "First Stage", group: "Group D", home: "Canada", away: "China PR", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 9, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "08:30", stage: "First Stage", group: "Group E", home: "Germany", away: "E2 - PO 3 (HAI/GHA)", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 11, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "11:30", stage: "First Stage", group: "Group F", home: "France", away: "Iceland", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 12, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "14:00", stage: "First Stage", group: "Group F", home: "Cameroon", away: "Jamaica", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 10, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "17:00", stage: "First Stage", group: "Group E", home: "Korea Republic", away: "Norway", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 13, date: "Monday 28 June 2027", isoDate: "2027-06-28", time: "11:00", stage: "First Stage", group: "Group G", home: "Netherlands", away: "Algeria", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 14, date: "Monday 28 June 2027", isoDate: "2027-06-28", time: "14:00", stage: "First Stage", group: "Group G", home: "Japan", away: "Mexico", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 15, date: "Monday 28 June 2027", isoDate: "2027-06-28", time: "17:00", stage: "First Stage", group: "Group H", home: "USA", away: "Philippines", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 17, date: "Tuesday 29 June 2027", isoDate: "2027-06-29", time: "09:00", stage: "First Stage", group: "Group A", home: "A4 - PO 1 (AUT/SLV)", away: "New Zealand", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 16, date: "Tuesday 29 June 2027", isoDate: "2027-06-29", time: "12:00", stage: "First Stage", group: "Group H", home: "Republic of Ireland", away: "Sweden", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 18, date: "Tuesday 29 June 2027", isoDate: "2027-06-29", time: "16:00", stage: "First Stage", group: "Group A", home: "Brazil", away: "DPR Korea", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 20, date: "Wednesday 30 June 2027", isoDate: "2027-06-30", time: "11:00", stage: "First Stage", group: "Group B", home: "Denmark", away: "Morocco", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 19, date: "Wednesday 30 June 2027", isoDate: "2027-06-30", time: "14:00", stage: "First Stage", group: "Group B", home: "England", away: "Colombia", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 21, date: "Wednesday 30 June 2027", isoDate: "2027-06-30", time: "17:00", stage: "First Stage", group: "Group C", home: "Argentina", away: "Australia", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 22, date: "Thursday 01 July 2027", isoDate: "2027-07-01", time: "10:00", stage: "First Stage", group: "Group C", home: "Spain", away: "Malawi", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 24, date: "Thursday 01 July 2027", isoDate: "2027-07-01", time: "13:00", stage: "First Stage", group: "Group D", home: "Canada", away: "Italy", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 23, date: "Thursday 01 July 2027", isoDate: "2027-07-01", time: "16:00", stage: "First Stage", group: "Group D", home: "D4 - PO 2 (VEN/RSA)", away: "China PR", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 27, date: "Friday 02 July 2027", isoDate: "2027-07-02", time: "09:00", stage: "First Stage", group: "Group F", home: "Jamaica", away: "Iceland", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 25, date: "Friday 02 July 2027", isoDate: "2027-07-02", time: "12:00", stage: "First Stage", group: "Group E", home: "Germany", away: "Korea Republic", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 26, date: "Friday 02 July 2027", isoDate: "2027-07-02", time: "15:00", stage: "First Stage", group: "Group E", home: "Norway", away: "E2 - PO 3 (HAI/GHA)", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 29, date: "Saturday 03 July 2027", isoDate: "2027-07-03", time: "09:00", stage: "First Stage", group: "Group G", home: "Algeria", away: "Mexico", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 28, date: "Saturday 03 July 2027", isoDate: "2027-07-03", time: "12:00", stage: "First Stage", group: "Group F", home: "France", away: "Cameroon", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 30, date: "Saturday 03 July 2027", isoDate: "2027-07-03", time: "16:00", stage: "First Stage", group: "Group G", home: "Japan", away: "Netherlands", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 31, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "09:00", stage: "First Stage", group: "Group H", home: "Sweden", away: "Philippines", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 32, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "12:00", stage: "First Stage", group: "Group H", home: "USA", away: "Republic of Ireland", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 33, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "15:00", stage: "First Stage", group: "Group A", home: "New Zealand", away: "DPR Korea", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 34, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "15:00", stage: "First Stage", group: "Group A", home: "A4 - PO 1 (AUT/SLV)", away: "Brazil", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 35, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "12:00", stage: "First Stage", group: "Group B", home: "Morocco", away: "Colombia", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 36, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "12:00", stage: "First Stage", group: "Group B", home: "Denmark", away: "England", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 37, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "15:00", stage: "First Stage", group: "Group C", home: "Argentina", away: "Spain", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 38, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "15:00", stage: "First Stage", group: "Group C", home: "Australia", away: "Malawi", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 39, date: "Tuesday 06 July 2027", isoDate: "2027-07-06", time: "16:00", stage: "First Stage", group: "Group D", home: "D4 - PO 2 (VEN/RSA)", away: "Canada", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 40, date: "Tuesday 06 July 2027", isoDate: "2027-07-06", time: "16:00", stage: "First Stage", group: "Group D", home: "China PR", away: "Italy", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 41, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "10:00", stage: "First Stage", group: "Group E", home: "E2 - PO 3 (HAI/GHA)", away: "Korea Republic", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 42, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "10:00", stage: "First Stage", group: "Group E", home: "Norway", away: "Germany", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 43, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "13:00", stage: "First Stage", group: "Group F", home: "Iceland", away: "Cameroon", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 44, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "13:00", stage: "First Stage", group: "Group F", home: "Jamaica", away: "France", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 45, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "12:00", stage: "First Stage", group: "Group G", home: "Mexico", away: "Netherlands", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 46, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "12:00", stage: "First Stage", group: "Group G", home: "Algeria", away: "Japan", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 47, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "17:00", stage: "First Stage", group: "Group H", home: "Sweden", away: "USA", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 48, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "17:00", stage: "First Stage", group: "Group H", home: "Philippines", away: "Republic of Ireland", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 50, date: "Saturday 10 July 2027", isoDate: "2027-07-10", time: "12:00", stage: "Round of 16", group: null, home: "1C", away: "2D", stadium: "Arena de Pernambuco", city: "RECIFE" },
-        { match: 49, date: "Saturday 10 July 2027", isoDate: "2027-07-10", time: "16:00", stage: "Round of 16", group: null, home: "1A", away: "2B", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 51, date: "Sunday 11 July 2027", isoDate: "2027-07-11", time: "09:00", stage: "Round of 16", group: null, home: "1B", away: "2A", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 52, date: "Sunday 11 July 2027", isoDate: "2027-07-11", time: "13:00", stage: "Round of 16", group: null, home: "1D", away: "2C", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 53, date: "Monday 12 July 2027", isoDate: "2027-07-12", time: "12:00", stage: "Round of 16", group: null, home: "1E", away: "2F", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
-        { match: 54, date: "Monday 12 July 2027", isoDate: "2027-07-12", time: "16:00", stage: "Round of 16", group: null, home: "1G", away: "2H", stadium: "Arena Fonte Nova", city: "SALVADOR" },
-        { match: 55, date: "Tuesday 13 July 2027", isoDate: "2027-07-13", time: "10:00", stage: "Round of 16", group: null, home: "1F", away: "2E", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 56, date: "Tuesday 13 July 2027", isoDate: "2027-07-13", time: "14:00", stage: "Round of 16", group: null, home: "1H", away: "2G", stadium: "Estádio Nacional", city: "BRASÍLIA" },
-        { match: 58, date: "Friday 16 July 2027", isoDate: "2027-07-16", time: "12:00", stage: "Quarter-final", group: null, home: "W53", away: "W54", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 57, date: "Friday 16 July 2027", isoDate: "2027-07-16", time: "16:00", stage: "Quarter-final", group: null, home: "W49", away: "W50", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
-        { match: 60, date: "Saturday 17 July 2027", isoDate: "2027-07-17", time: "09:00", stage: "Quarter-final", group: null, home: "W55", away: "W56", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 59, date: "Saturday 17 July 2027", isoDate: "2027-07-17", time: "13:00", stage: "Quarter-final", group: null, home: "W51", away: "W52", stadium: "Arena Castelão", city: "FORTALEZA" },
-        { match: 61, date: "Tuesday 20 July 2027", isoDate: "2027-07-20", time: "12:00", stage: "Semi-final", group: null, home: "W57", away: "W58", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 62, date: "Wednesday 21 July 2027", isoDate: "2027-07-21", time: "12:00", stage: "Semi-final", group: null, home: "W59", away: "W60", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
-        { match: 63, date: "Saturday 24 July 2027", isoDate: "2027-07-24", time: "12:00", stage: "Bronze final", group: null, home: "RU61", away: "RU62", stadium: "Arena Itaquera", city: "SÃO PAULO" },
-        { match: 64, date: "Sunday 25 July 2027", isoDate: "2027-07-25", time: "12:00", stage: "Final", group: null, home: "W61", away: "W62", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" }
+        { match: 1, date: "Thursday 24 June 2027", isoDate: "2027-06-24", time: "16:00", stage: "First Stage", group: "Group A", home: "Brazil", away: "New Zealand", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 3, date: "Friday 25 June 2027", isoDate: "2027-06-25", time: "13:00", stage: "First Stage", group: "Group B", home: "Colombia", away: "Denmark", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 4, date: "Friday 25 June 2027", isoDate: "2027-06-25", time: "16:00", stage: "First Stage", group: "Group B", home: "England", away: "Morocco", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 2, date: "Friday 25 June 2027", isoDate: "2027-06-25", time: "20:00", stage: "First Stage", group: "Group A", home: "DPR Korea", away: "A4 - PO 1 (AUT/SLV)", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 7, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "12:30", stage: "First Stage", group: "Group D", home: "Italy", away: "D4 - PO 2 (VEN/RSA)", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 5, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "15:00", stage: "First Stage", group: "Group C", home: "Spain", away: "Australia", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 6, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "18:00", stage: "First Stage", group: "Group C", home: "Malawi", away: "Argentina", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 8, date: "Saturday 26 June 2027", isoDate: "2027-06-26", time: "21:00", stage: "First Stage", group: "Group D", home: "Canada", away: "China PR", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 9, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "12:30", stage: "First Stage", group: "Group E", home: "Germany", away: "E2 - PO 3 (HAI/GHA)", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 11, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "15:30", stage: "First Stage", group: "Group F", home: "France", away: "Iceland", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 12, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "18:00", stage: "First Stage", group: "Group F", home: "Cameroon", away: "Jamaica", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 10, date: "Sunday 27 June 2027", isoDate: "2027-06-27", time: "21:00", stage: "First Stage", group: "Group E", home: "Korea Republic", away: "Norway", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 13, date: "Monday 28 June 2027", isoDate: "2027-06-28", time: "15:00", stage: "First Stage", group: "Group G", home: "Netherlands", away: "Algeria", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 14, date: "Monday 28 June 2027", isoDate: "2027-06-28", time: "18:00", stage: "First Stage", group: "Group G", home: "Japan", away: "Mexico", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 15, date: "Monday 28 June 2027", isoDate: "2027-06-28", time: "21:00", stage: "First Stage", group: "Group H", home: "USA", away: "Philippines", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 17, date: "Tuesday 29 June 2027", isoDate: "2027-06-29", time: "13:00", stage: "First Stage", group: "Group A", home: "A4 - PO 1 (AUT/SLV)", away: "New Zealand", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 16, date: "Tuesday 29 June 2027", isoDate: "2027-06-29", time: "16:00", stage: "First Stage", group: "Group H", home: "Republic of Ireland", away: "Sweden", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 18, date: "Tuesday 29 June 2027", isoDate: "2027-06-29", time: "20:00", stage: "First Stage", group: "Group A", home: "Brazil", away: "DPR Korea", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 20, date: "Wednesday 30 June 2027", isoDate: "2027-06-30", time: "15:00", stage: "First Stage", group: "Group B", home: "Denmark", away: "Morocco", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 19, date: "Wednesday 30 June 2027", isoDate: "2027-06-30", time: "18:00", stage: "First Stage", group: "Group B", home: "England", away: "Colombia", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 21, date: "Wednesday 30 June 2027", isoDate: "2027-06-30", time: "21:00", stage: "First Stage", group: "Group C", home: "Argentina", away: "Australia", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 22, date: "Thursday 01 July 2027", isoDate: "2027-07-01", time: "14:00", stage: "First Stage", group: "Group C", home: "Spain", away: "Malawi", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 24, date: "Thursday 01 July 2027", isoDate: "2027-07-01", time: "17:00", stage: "First Stage", group: "Group D", home: "Canada", away: "Italy", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 23, date: "Thursday 01 July 2027", isoDate: "2027-07-01", time: "20:00", stage: "First Stage", group: "Group D", home: "D4 - PO 2 (VEN/RSA)", away: "China PR", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 27, date: "Friday 02 July 2027", isoDate: "2027-07-02", time: "13:00", stage: "First Stage", group: "Group F", home: "Jamaica", away: "Iceland", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 25, date: "Friday 02 July 2027", isoDate: "2027-07-02", time: "16:00", stage: "First Stage", group: "Group E", home: "Germany", away: "Korea Republic", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 26, date: "Friday 02 July 2027", isoDate: "2027-07-02", time: "19:00", stage: "First Stage", group: "Group E", home: "Norway", away: "E2 - PO 3 (HAI/GHA)", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 29, date: "Saturday 03 July 2027", isoDate: "2027-07-03", time: "13:00", stage: "First Stage", group: "Group G", home: "Algeria", away: "Mexico", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 28, date: "Saturday 03 July 2027", isoDate: "2027-07-03", time: "16:00", stage: "First Stage", group: "Group F", home: "France", away: "Cameroon", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 30, date: "Saturday 03 July 2027", isoDate: "2027-07-03", time: "20:00", stage: "First Stage", group: "Group G", home: "Japan", away: "Netherlands", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 31, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "13:00", stage: "First Stage", group: "Group H", home: "Sweden", away: "Philippines", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 32, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "16:00", stage: "First Stage", group: "Group H", home: "USA", away: "Republic of Ireland", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 33, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "19:00", stage: "First Stage", group: "Group A", home: "New Zealand", away: "DPR Korea", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 34, date: "Sunday 04 July 2027", isoDate: "2027-07-04", time: "19:00", stage: "First Stage", group: "Group A", home: "A4 - PO 1 (AUT/SLV)", away: "Brazil", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 35, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "16:00", stage: "First Stage", group: "Group B", home: "Morocco", away: "Colombia", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 36, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "16:00", stage: "First Stage", group: "Group B", home: "Denmark", away: "England", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 37, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "19:00", stage: "First Stage", group: "Group C", home: "Argentina", away: "Spain", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 38, date: "Monday 05 July 2027", isoDate: "2027-07-05", time: "19:00", stage: "First Stage", group: "Group C", home: "Australia", away: "Malawi", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 39, date: "Tuesday 06 July 2027", isoDate: "2027-07-06", time: "20:00", stage: "First Stage", group: "Group D", home: "D4 - PO 2 (VEN/RSA)", away: "Canada", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 40, date: "Tuesday 06 July 2027", isoDate: "2027-07-06", time: "20:00", stage: "First Stage", group: "Group D", home: "China PR", away: "Italy", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 41, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "14:00", stage: "First Stage", group: "Group E", home: "E2 - PO 3 (HAI/GHA)", away: "Korea Republic", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 42, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "14:00", stage: "First Stage", group: "Group E", home: "Norway", away: "Germany", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 43, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "17:00", stage: "First Stage", group: "Group F", home: "Iceland", away: "Cameroon", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 44, date: "Wednesday 07 July 2027", isoDate: "2027-07-07", time: "17:00", stage: "First Stage", group: "Group F", home: "Jamaica", away: "France", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 45, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "16:00", stage: "First Stage", group: "Group G", home: "Mexico", away: "Netherlands", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 46, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "16:00", stage: "First Stage", group: "Group G", home: "Algeria", away: "Japan", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 47, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "21:00", stage: "First Stage", group: "Group H", home: "Sweden", away: "USA", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 48, date: "Thursday 08 July 2027", isoDate: "2027-07-08", time: "21:00", stage: "First Stage", group: "Group H", home: "Philippines", away: "Republic of Ireland", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 50, date: "Saturday 10 July 2027", isoDate: "2027-07-10", time: "16:00", stage: "Round of 16", group: null, home: "1C", away: "2D", stadium: "Arena de Pernambuco", city: "RECIFE" },
+        { match: 49, date: "Saturday 10 July 2027", isoDate: "2027-07-10", time: "20:00", stage: "Round of 16", group: null, home: "1A", away: "2B", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 51, date: "Sunday 11 July 2027", isoDate: "2027-07-11", time: "13:00", stage: "Round of 16", group: null, home: "1B", away: "2A", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 52, date: "Sunday 11 July 2027", isoDate: "2027-07-11", time: "17:00", stage: "Round of 16", group: null, home: "1D", away: "2C", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 53, date: "Monday 12 July 2027", isoDate: "2027-07-12", time: "16:00", stage: "Round of 16", group: null, home: "1E", away: "2F", stadium: "Estádio Beira-Rio", city: "PORTO ALEGRE" },
+        { match: 54, date: "Monday 12 July 2027", isoDate: "2027-07-12", time: "20:00", stage: "Round of 16", group: null, home: "1G", away: "2H", stadium: "Arena Fonte Nova", city: "SALVADOR" },
+        { match: 55, date: "Tuesday 13 July 2027", isoDate: "2027-07-13", time: "14:00", stage: "Round of 16", group: null, home: "1F", away: "2E", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 56, date: "Tuesday 13 July 2027", isoDate: "2027-07-13", time: "18:00", stage: "Round of 16", group: null, home: "1H", away: "2G", stadium: "Estádio Nacional", city: "BRASÍLIA" },
+        { match: 58, date: "Friday 16 July 2027", isoDate: "2027-07-16", time: "16:00", stage: "Quarter-final", group: null, home: "W53", away: "W54", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 57, date: "Friday 16 July 2027", isoDate: "2027-07-16", time: "20:00", stage: "Quarter-final", group: null, home: "W49", away: "W50", stadium: "Estádio Mineirão", city: "BELO HORIZONTE" },
+        { match: 60, date: "Saturday 17 July 2027", isoDate: "2027-07-17", time: "13:00", stage: "Quarter-final", group: null, home: "W55", away: "W56", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 59, date: "Saturday 17 July 2027", isoDate: "2027-07-17", time: "17:00", stage: "Quarter-final", group: null, home: "W51", away: "W52", stadium: "Arena Castelão", city: "FORTALEZA" },
+        { match: 61, date: "Tuesday 20 July 2027", isoDate: "2027-07-20", time: "16:00", stage: "Semi-final", group: null, home: "W57", away: "W58", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 62, date: "Wednesday 21 July 2027", isoDate: "2027-07-21", time: "16:00", stage: "Semi-final", group: null, home: "W59", away: "W60", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" },
+        { match: 63, date: "Saturday 24 July 2027", isoDate: "2027-07-24", time: "16:00", stage: "Bronze final", group: null, home: "RU61", away: "RU62", stadium: "Arena Itaquera", city: "SÃO PAULO" },
+        { match: 64, date: "Sunday 25 July 2027", isoDate: "2027-07-25", time: "16:00", stage: "Final", group: null, home: "W61", away: "W62", stadium: "Estádio do Maracanã", city: "RIO DE JANEIRO" }
       ];
 
       const STORAGE_KEY = "wwc2027_attending_matches_v1";
@@ -404,8 +404,8 @@
         "Japan", "Mexico", "Netherlands", "Spain", "Sweden", "USA"
       ];
       const EXCLUDED_DEFAULT_CITIES = new Set(["BELO HORIZONTE"]);
-      const DEFAULT_START_DATE = "2027-06-26";
-      const DEFAULT_END_DATE = "2027-07-07";
+      const DEFAULT_START_DATE = "2027-06-24";
+      const DEFAULT_END_DATE = "2027-07-08";
 
       const selectedCountries = new Set();
       const selectedCities = new Set();
@@ -468,7 +468,6 @@
       const selectedCountDesktop = document.getElementById("selectedCountDesktop");
       const selectedCountMobile = document.getElementById("selectedCountMobile");
       const scrollTopBtn = document.getElementById("scrollTopBtn");
-      const selectedChips = document.getElementById("selectedChips");
       const listEl = document.getElementById("matchesList");
       const summaryCount = document.getElementById("summaryCount");
 
@@ -738,7 +737,6 @@
 
       function renderMatches() {
         updateTriggerLabels();
-        renderSelectedChips();
         updateSelectedCounts();
 
         const startDate = startDateInput ? startDateInput.value : "";
@@ -1043,7 +1041,10 @@
       }
 
       populateFilters();
-      applyDefaultFilters();
+      showAllGames();
+      startDateInput.value = DEFAULT_START_DATE;
+      endDateInput.value = DEFAULT_END_DATE;
+      renderMatches();
     })();
   </script>
 </body>
